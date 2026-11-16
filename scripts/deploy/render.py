@@ -62,6 +62,7 @@ SERVICES: dict[str, dict] = {
         "port": 8083,
         "addr_env": "USER_HTTP_ADDR",
         "db_env": "USER_DATABASE_URL",
+        "deps": ["content"],  # likes, bookmarks and follows look the show up in content
     },
     "auralis-content": {
         "dockerfile": "services/content/Dockerfile",
