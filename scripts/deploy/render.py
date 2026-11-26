@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Create or update the Auralis services on Render from the Render API.
 
-Render's free tier has only web services, so all eight services deploy as web
-services (the seven internal ones still require a valid gateway identity
+Render's free tier has only web services, so all nine services deploy as web
+services (the eight internal ones still require a valid gateway identity
 signature and, on /internal, the shared token). The ai-media worker runs
 in-process with the ai-media API (AI_MEDIA_RUN_WORKER defaults to true).
 

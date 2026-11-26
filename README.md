@@ -13,7 +13,8 @@ it on free infrastructure.
 
 ## Architecture at a glance
 
-Nine independently deployable services, each owning its own database:
+Nine independently deployable services. Every one except the gateway owns its
+own database:
 
 | Service | Language | Responsibility |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create the seven per-service databases on a Neon project.
+# Create the eight per-service databases on a Neon project.
 #
 # Each Auralis service owns its own database (database-per-service). Neon starts
 # a project with a single database ("neondb"); this script adds the rest. It is

@@ -1,6 +1,6 @@
 # Local Development
 
-Two ways to run the whole platform locally. Both give you the eight services,
+Two ways to run the whole platform locally. Both give you the nine services,
 the databases, Kafka, Redis, object storage, and the web client.
 
 ## Option A: Docker Compose (recommended)
@@ -28,7 +28,7 @@ Then open:
 `make logs` tails everything, `make ps` shows status, `make down` stops and
 keeps data, `make clean` stops and deletes volumes.
 
-One Postgres 16 container holds all seven logical databases (created by
+One Postgres 16 container holds all eight logical databases (created by
 `infra/compose/postgres-init.sql`). One Kafka broker. The ai-media worker runs
 as its own container (`ai-media-worker`, `command: ["worker"]`).
 

@@ -14,7 +14,7 @@ for a self-hosted cluster.
 | --- | --- |
 | `namespace.yaml` | the `auralis` namespace |
 | `config.yaml` | `auralis-config` ConfigMap, `auralis-secrets` and `auralis-db` Secrets (dev placeholders) |
-| `postgres.yaml` | single Postgres StatefulSet, seven databases created on init |
+| `postgres.yaml` | single Postgres StatefulSet, eight databases created on init |
 | `infra.yaml` | Redis, single-node Redpanda, MinIO, and a bucket-create Job |
 | `observability.yaml` | OpenTelemetry Collector and Prometheus |
 | `services-go.yaml` | gateway, auth, user, content, playback, analytics |

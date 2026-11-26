@@ -41,7 +41,7 @@ Route labels are the registered route pattern, not the concrete path, so
 
 ## Prometheus
 
-`infra/compose/prometheus.yml` scrapes all eight services every 15 seconds on
+`infra/compose/prometheus.yml` scrapes all nine services every 15 seconds on
 `/metrics` with a `platform: auralis` label. In production point Prometheus (or
 Grafana Agent, or the hosting platform's metrics scraper) at the same paths.
 

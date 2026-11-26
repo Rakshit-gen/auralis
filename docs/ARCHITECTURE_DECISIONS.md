@@ -2,11 +2,11 @@
 
 Short records of the choices that shaped the system, and what they cost.
 
-## 1. Eight services, database-per-service
+## 1. Nine services, database-per-service
 
 **Decision.** Split along business capability: gateway, auth, user, content,
-playback, recommendation, ai-media, analytics. Each owns a private database and
-exposes an API; no service touches another's tables.
+playback, recommendation, ai-media, analytics, notification (added later, see
+11). Each service except the gateway owns a private database and exposes an API; no service touches another's tables.
 
 **Why.** The capabilities have genuinely different shapes: content is
 write-heavy authoring with review workflow, playback is high-QPS reads with
@@ -107,7 +107,7 @@ greedy diversity re-rank compensates. Ceiling on ranking quality.
 
 **Decision.** For the free-tier public deployment, run a single-node Redpanda
 (Kafka-API compatible) as a private Render service. Vercel for the web client,
-Render for the eight services plus Redpanda, Neon for the seven logical
+Render for the nine services plus Redpanda, Neon for the eight logical
 Postgres databases, Upstash for Redis, Cloudflare R2 for media.
 
 **Why.** Upstash deprecated Kafka and does not accept new Kafka users; their

@@ -6,7 +6,7 @@
 #   - Script:    scripts/deploy/render.py drives the same result through the API
 #     from .env.deploy (no dashboard clicks, re-runnable).
 #
-# Render's free tier has web services only, so the seven internal services are
+# Render's free tier has web services only, so the eight internal services are
 # also web services. They still require the gateway's HMAC identity signature on
 # proxied calls and SERVICE_SHARED_TOKEN on /internal, so a reachable URL is not
 # an open door. Move them to a private network on a paid plan to harden.

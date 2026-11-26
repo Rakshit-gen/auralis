@@ -1,6 +1,6 @@
 # Auralis Helm chart
 
-Installs the whole platform: the eight services, the ai-media worker, the web
+Installs the whole platform: the nine services, the ai-media worker, the web
 client, and optionally in-cluster Postgres, Redis, Redpanda, MinIO, an
 OpenTelemetry Collector, and Prometheus.
 

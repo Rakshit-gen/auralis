@@ -2,8 +2,8 @@
 
 ## Database per service
 
-Every service has its own PostgreSQL database and connects only to that one.
-Locally this is one `postgres:16` instance with seven databases created by
+Every service except the gateway has its own PostgreSQL database and connects
+only to that one. Locally this is one `postgres:16` instance with eight databases created by
 `infra/compose/postgres-init.sql`:
 
 | Database | Service |
@@ -13,6 +13,7 @@ Locally this is one `postgres:16` instance with seven databases created by
 | `content` | content |
 | `playback` | playback |
 | `analytics` | analytics |
+| `notification` | notification |
 | `ai_media` | ai-media |
 | `recommendation` | recommendation |
 
@@ -53,7 +54,11 @@ python -m auralis_ai_media migrate
 python -m auralis_reco migrate
 ```
 
-`make migrate` runs all seven in order.
+**The notification service** (Java) uses Flyway, with versioned files under
+`src/main/resources/db/migration/`. `notification migrate` applies them and
+exits, the same contract as the Go services.
+
+`make migrate` runs all eight in order.
 
 ## Common patterns
 

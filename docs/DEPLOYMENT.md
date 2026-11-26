@@ -9,9 +9,9 @@ resources.
 | Component | Provider | Free-tier notes |
 | --- | --- | --- |
 | Web client (Next.js) | Vercel | Hobby plan |
-| 8 services | Render | Free web services sleep after 15 min idle |
+| 9 services | Render | Free web services sleep after 15 min idle |
 | Kafka | Redpanda Cloud (Serverless) | SASL/SCRAM over TLS; or a single-node Redpanda container |
-| Postgres (7 logical DBs) | Neon | One project, seven databases |
+| Postgres (8 logical DBs) | Neon | One project, eight databases |
 | Redis | Upstash | Free tier, TLS |
 | Object storage | Cloudflare R2 | 10 GB-month, 1M Class A ops, 10M Class B ops, free egress |
 
@@ -147,8 +147,8 @@ no SASL. Single node, no replication, fine for a demo.
 
 ## 5. Services (Render)
 
-Eight web services. `infra/render.yaml` is a Render Blueprint that declares all
-eight, wired to each other and to the managed infra by environment group.
+Nine web services. `infra/render.yaml` is a Render Blueprint that declares all
+nine, wired to each other and to the managed infra by environment group.
 `scripts/deploy/render.py` creates or updates them through the Render API from
 `.env.deploy` and is re-runnable (existing services are updated in place):
 
@@ -180,7 +180,7 @@ so no separate worker service is needed. The Kafka consumers in user, playback,
 analytics, recommendation, and ai-media also run in-process (their
 `*_RUN_CONSUMER` toggle defaults to true).
 
-Render's free tier has only web services, so the seven internal services are
+Render's free tier has only web services, so the eight internal services are
 also deployed as web services. Each still requires a valid identity signature
 (`X-Auralis-Identity-Sig`, HMAC keyed by `IDENTITY_SECRET`) on proxied requests
 and `SERVICE_SHARED_TOKEN` on `/internal/*`, so a reachable URL is not an open
