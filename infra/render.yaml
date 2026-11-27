@@ -36,6 +36,11 @@ envVarGroups:
         sync: false
       - key: SERVICE_SHARED_TOKEN
         sync: false
+      # Every service is a public web service here, so /metrics needs this
+      # as a bearer token. Nothing on Render scrapes it; give the value to
+      # whatever scraper you add.
+      - key: METRICS_TOKEN
+        generateValue: true
       - key: KAFKA_BROKERS
         sync: false
       - key: KAFKA_SASL_USERNAME

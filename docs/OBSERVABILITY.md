@@ -11,8 +11,8 @@ Every service mounts:
 | Path | Purpose |
 | --- | --- |
 | `/health` | liveness. Process is up. Never checks dependencies, so a flaky database does not cause an orchestrator to kill a healthy pod. |
-| `/ready` | readiness. Runs registered checks (database ping, and where relevant Kafka and object storage). Returns 503 until all pass. |
-| `/metrics` | Prometheus exposition. |
+| `/ready` | readiness. Runs registered checks (database ping, and where relevant Kafka and object storage). Returns 503 until all pass. A failed check shows as `"failed"`; the reason goes to the service log, because `/ready` is public wherever services have public URLs. |
+| `/metrics` | Prometheus exposition. When `METRICS_TOKEN` is set it needs `Authorization: Bearer <token>`. Unset (local compose, in-cluster k8s) it is open. The Render blueprint generates a token. |
 
 ## Metrics
 
