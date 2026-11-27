@@ -13,8 +13,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Requires a valid gateway identity on every /notifications request and stores
- * it as a request attribute. Health and metrics stay open, as on the Go
- * services, because Render and Prometheus call them directly.
+ * it as a request attribute. Health stays open, as on the Go services,
+ * because Render calls it directly; MetricsTokenFilter guards /metrics.
  */
 @Component
 public class IdentityFilter extends OncePerRequestFilter {

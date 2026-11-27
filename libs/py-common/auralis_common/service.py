@@ -3,6 +3,8 @@ metrics wiring, so each Python service's entrypoint stays small."""
 
 from __future__ import annotations
 
+import hmac
+import os
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -93,13 +95,20 @@ def create_app(
                 await check()
                 checks[name] = "ok"
             except Exception as exc:
-                checks[name] = str(exc)
+                # Logged, not returned: /ready is public where every service
+                # has a public URL.
+                log.warning("readiness check failed", check=name, error=str(exc))
+                checks[name] = "failed"
                 ok = False
         response.status_code = 200 if ok else 503
         return {"status": "ready" if ok else "not_ready", "checks": checks}
 
     @app.get("/metrics", include_in_schema=False)
-    async def metrics() -> Response:
+    async def metrics(request: Request) -> Response:
+        token = os.environ.get("METRICS_TOKEN", "")
+        given = request.headers.get("authorization", "")
+        if token and not hmac.compare_digest(given.encode(), f"Bearer {token}".encode()):
+            return Response(status_code=401)
         return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     install_exception_handlers(app)
