@@ -443,7 +443,7 @@ func (a *App) redeemPromo(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, ErrNotFound):
 			httpx.Error(w, r, errcodes.Missing("unknown promo code"))
-		case errors.Is(err, ErrPromoUnavailable), errors.Is(err, ErrPromoRedeemed):
+		case errors.Is(err, ErrPromoUnavailable), errors.Is(err, ErrPromoRedeemed), errors.Is(err, ErrPromoNotNeeded):
 			httpx.Error(w, r, errcodes.BadRequest(err.Error()))
 		default:
 			httpx.Error(w, r, errcodes.Unexpected("could not redeem promo code"))

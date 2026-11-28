@@ -367,6 +367,7 @@ func (s *Store) SetEntitlement(ctx context.Context, tx pgx.Tx, userID, plan, sou
 var (
 	ErrPromoUnavailable = errors.New("promo code is no longer available")
 	ErrPromoRedeemed    = errors.New("you have already redeemed this code")
+	ErrPromoNotNeeded   = errors.New("you already have premium with no end date")
 )
 
 func (s *Store) RedeemPromo(ctx context.Context, tx pgx.Tx, userID, code string) (Entitlement, error) {
@@ -387,6 +388,23 @@ func (s *Store) RedeemPromo(ctx context.Context, tx pgx.Tx, userID, code string)
 		return Entitlement{}, ErrPromoUnavailable
 	}
 
+	// A code adds time on top of premium the user already has. Starting from
+	// now would cut a longer grant short, and an open-ended one to 30 days.
+	start := time.Now()
+	var cur Entitlement
+	err = tx.QueryRow(ctx,
+		`SELECT plan, status, expires_at FROM entitlements WHERE user_id = $1 FOR UPDATE`, userID).
+		Scan(&cur.Plan, &cur.Status, &cur.ExpiresAt)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return Entitlement{}, err
+	}
+	if err == nil && cur.Active() {
+		if cur.ExpiresAt == nil {
+			return Entitlement{}, ErrPromoNotNeeded
+		}
+		start = *cur.ExpiresAt
+	}
+
 	ct, err := tx.Exec(ctx,
 		`INSERT INTO promo_redemptions (code, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`, code, userID)
 	if err != nil {
@@ -400,7 +418,7 @@ func (s *Store) RedeemPromo(ctx context.Context, tx pgx.Tx, userID, code string)
 		return Entitlement{}, err
 	}
 
-	expires := time.Now().AddDate(0, 0, durationDays)
+	expires := start.AddDate(0, 0, durationDays)
 	ent, err := s.SetEntitlement(ctx, tx, userID, plan, "promo_code", &expires)
 	if err != nil {
 		return Entitlement{}, err
