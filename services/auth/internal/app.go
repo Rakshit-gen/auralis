@@ -575,8 +575,10 @@ func checkPassword(pw string) error {
 	if len(pw) < 10 {
 		return errcodes.BadRequest("password must be at least 10 characters")
 	}
-	if len(pw) > 200 {
-		return errcodes.BadRequest("password is too long")
+	// bcrypt refuses more than 72 bytes, so a longer password would pass
+	// here and then fail to hash with a 500.
+	if len(pw) > 72 {
+		return errcodes.BadRequest("password is too long (72 bytes at most)")
 	}
 	var hasLetter, hasOther bool
 	for _, c := range pw {
