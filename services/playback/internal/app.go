@@ -459,6 +459,7 @@ func (a *App) upsertDevice(w http.ResponseWriter, r *http.Request) {
 	if req.Kind == "" {
 		req.Kind = "web"
 	}
+	req.Name = truncateRunes(strings.TrimSpace(req.Name), 60)
 	if req.Name == "" {
 		req.Name = "Auralis Web"
 	}
@@ -483,6 +484,7 @@ func (a *App) enqueue(ctx context.Context, tx pgx.Tx, eventType, key string, pay
 // clampProgress keeps a reported position inside the episode and only lets
 // it count as finished once the listener got through 90% of it.
 func clampProgress(positionSec, durationSec int, completed bool) (int, bool) {
+	positionSec = max(positionSec, 0)
 	if durationSec <= 0 {
 		return positionSec, completed
 	}
@@ -490,22 +492,34 @@ func clampProgress(positionSec, durationSec int, completed bool) (int, bool) {
 	return positionSec, completed && positionSec*10 >= durationSec*9
 }
 
+// maxEventAge is how late an offline client may report an event.
+const maxEventAge = 7 * 24 * time.Hour
+
+// parseTime reads a client's occurred_at. Analytics files events under the
+// day and week they occurred, so a time outside the last week (or ahead of
+// the clock) would let a client mark itself active on any date; those fall
+// back to now.
 func parseTime(s string) time.Time {
-	if s == "" {
-		return time.Now().UTC()
+	now := time.Now().UTC()
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil || t.Before(now.Add(-maxEventAge)) || t.After(now.Add(time.Minute)) {
+		return now
 	}
-	if t, err := time.Parse(time.RFC3339, s); err == nil {
-		return t.UTC()
+	return t.UTC()
+}
+
+func truncateRunes(s string, n int) string {
+	if r := []rune(s); len(r) > n {
+		return string(r[:n])
 	}
-	return time.Now().UTC()
+	return s
 }
 
 func deviceName(r *http.Request) string {
-	if ua := r.UserAgent(); ua != "" {
-		if len(ua) > 60 {
-			return ua[:60]
-		}
-		return ua
+	if ua := strings.ToValidUTF8(r.UserAgent(), ""); ua != "" {
+		// By rune: a byte cut can split a character, and Postgres rejects
+		// the invalid UTF-8.
+		return truncateRunes(ua, 60)
 	}
 	return "Auralis Web"
 }
