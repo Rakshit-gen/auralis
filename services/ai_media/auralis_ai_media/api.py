@@ -38,7 +38,7 @@ def creator(identity: Identity = Depends(require_identity)) -> Identity:
     return identity
 
 
-def build_router(sessionmaker: async_sessionmaker, series_per_day: int = 3) -> APIRouter:
+def build_router(sessionmaker: async_sessionmaker, series_per_day: int = 3, episodes_per_day: int = 24) -> APIRouter:
     router = APIRouter()
 
     async def repo_dep():
@@ -57,7 +57,7 @@ def build_router(sessionmaker: async_sessionmaker, series_per_day: int = 3) -> A
             await session.execute(
                 text("SELECT pg_advisory_xact_lock(hashtext(:k))"), {"k": "series:" + identity.user_id}
             )
-            started = await repo.series_started_since(identity.user_id, datetime.now(UTC) - timedelta(days=1))
+            started = await repo.jobs_started_since(identity.user_id, "series", datetime.now(UTC) - timedelta(days=1))
             if started >= series_per_day:
                 raise ApiError(429, "request.rate_limited", f"at most {series_per_day} series a day; try again later")
         job = await repo.create_job(
@@ -86,6 +86,19 @@ def build_router(sessionmaker: async_sessionmaker, series_per_day: int = 3) -> A
             raise ApiError.not_found("no story bible exists for this show; generate a series first")
         if body.number > bible.episode_count:
             raise ApiError.bad_request("episode number is outside the planned season")
+        if not identity.has_role("ADMIN"):
+            # Each episode is an LLM call plus TTS and FFmpeg, so without these
+            # one creator could fill the queue with regenerations.
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(hashtext(:k))"), {"k": "episode:" + identity.user_id}
+            )
+            if await repo.episode_job_open(body.show_id, body.number):
+                raise ApiError.conflict("this episode is already being generated")
+            since = datetime.now(UTC) - timedelta(days=1)
+            if await repo.jobs_started_since(identity.user_id, "episode", since) >= episodes_per_day:
+                raise ApiError(
+                    429, "request.rate_limited", f"at most {episodes_per_day} episodes a day; try again later"
+                )
         # Resolving the outline is an LLM call; the worker does it so the request
         # handler stays free of generation work (see the module docstring).
         job = await repo.create_job(

@@ -33,6 +33,8 @@ class Settings(BaseServiceSettings):
     # Series a creator may start per day. Each one is several LLM calls and
     # TTS for every episode; admins are exempt.
     ai_media_series_per_day: int = 3
+    # Episode generations (and regenerations) a creator may request per day.
+    ai_media_episodes_per_day: int = 24
 
     @property
     def port(self) -> int:

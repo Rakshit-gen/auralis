@@ -92,3 +92,21 @@ async def test_series_per_day_cap(client):
     r = await client.post("/generate/series", json=brief, headers=as_user(OTHER, "CREATOR"))
     assert r.status_code == 429
     assert (await client.post("/generate/series", json=brief, headers=as_user(OTHER, "ADMIN"))).status_code == 202
+
+
+async def test_episode_regeneration_is_limited(client):
+    body = {"show_id": SHOW, "number": 3}
+    assert (await client.post("/generate/episode", json=body, headers=as_user(OWNER, "CREATOR"))).status_code == 202
+    # The same episode again while that job is still queued.
+    r = await client.post("/generate/episode", json=body, headers=as_user(OWNER, "CREATOR"))
+    assert r.status_code == 409
+    assert (await client.post("/generate/episode", json=body, headers=as_user(OWNER, "ADMIN"))).status_code == 202
+
+
+async def test_episodes_per_day_cap(client, monkeypatch):
+    async def started(self, user_id, kind, since):
+        return 24 if kind == "episode" else 0
+
+    monkeypatch.setattr(Repo, "jobs_started_since", started)
+    r = await client.post("/generate/episode", json={"show_id": SHOW, "number": 4}, headers=as_user(OWNER, "CREATOR"))
+    assert r.status_code == 429

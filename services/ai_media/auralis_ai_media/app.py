@@ -60,7 +60,7 @@ def create_api():
         cors_origins=settings.cors_origins,
         readiness={"database": db_ready, "object_storage": store_ready},
     )
-    app.include_router(build_router(sm, settings.ai_media_series_per_day))
+    app.include_router(build_router(sm, settings.ai_media_series_per_day, settings.ai_media_episodes_per_day))
 
     consumer = Consumer(
         settings.kafka_brokers,

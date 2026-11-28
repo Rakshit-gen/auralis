@@ -37,13 +37,23 @@ class Repo:
         )
         return (await self.s.execute(stmt)).scalar_one_or_none()
 
-    async def series_started_since(self, user_id: str, since: datetime) -> int:
+    async def jobs_started_since(self, user_id: str, kind: str, since: datetime) -> int:
         stmt = select(func.count()).where(
-            models.GenerationJob.kind == "series",
+            models.GenerationJob.kind == kind,
             models.GenerationJob.requested_by == user_id,
             models.GenerationJob.created_at >= since,
         )
         return (await self.s.execute(stmt)).scalar_one()
+
+    async def episode_job_open(self, show_id: str, number: int) -> bool:
+        """Whether an episode job for this show and number is queued or running."""
+        stmt = select(func.count()).where(
+            models.GenerationJob.kind == "episode",
+            models.GenerationJob.show_id == show_id,
+            models.GenerationJob.episode_number == number,
+            models.GenerationJob.status.in_(("queued", "running")),
+        )
+        return (await self.s.execute(stmt)).scalar_one() > 0
 
     async def episode_jobs_for(self, show_id: str) -> dict[int, str]:
         """Episode number to job id for the episode jobs already made for a show."""

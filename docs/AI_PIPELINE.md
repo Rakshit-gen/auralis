@@ -18,6 +18,11 @@ A request writes a `generation_jobs` row with status `queued` and returns. The
 caller polls the job endpoint (the web client shows a progress bar driven by
 `job.progress` and `job.events`).
 
+Generation spends LLM and TTS time, so creators are limited (admins are
+not): 3 series a day (`AI_MEDIA_SERIES_PER_DAY`), 24 episode requests a day
+(`AI_MEDIA_EPISODES_PER_DAY`), and one queued or running job per episode at a
+time (a repeat gets `409`). Over a daily cap the answer is `429`.
+
 ## Worker
 
 A separate process (`ai-media` with `command: ["worker"]`, never the API
